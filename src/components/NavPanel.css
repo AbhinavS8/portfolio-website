@@ -1,9 +1,10 @@
 .nav-panel {
+  position: absolute;           /* placed by left/top from pos in pages.js */
   background-image: url('../assets/navpanel.png');
   background-size: 100% 100%;   /* stretch to fill the button */
   image-rendering: pixelated;   /* keep pixel art crisp */
   border: none;
-  width: 148px;
-  height: 84px;
+  padding: 0;                   /* the box is only 32x19, so no default button padding */
+  font-size: 5px;               /* native-size text; the cockpit's scale makes it readable */
   cursor: pointer;
 }
