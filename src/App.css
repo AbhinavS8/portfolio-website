@@ -8,6 +8,23 @@
   background-image: url('./assets/dashboard.png');
   background-size: 100% 100%;    /* the PNG is exported at 8x; squash it to the native box */
   image-rendering: pixelated;
-  transform: scale(3);           /* 358 * 3 = 1074px wide */
-  transform-origin: top left;
+  transform-origin: bottom center;
+}
+
+/* The cockpit frame: dark green edges with a thin teal border around a
+   see-through window. Sizes are in art pixels (from cockpitframe.png),
+   multiplied by --px so they always land on whole screen pixels. */
+.frame {
+  position: fixed;               /* covers the whole window, ignores the flex layout */
+  inset: 0;                      /* same as top/right/bottom/left: 0 */
+  pointer-events: none;          /* clicks go through to whatever is underneath */
+  box-sizing: border-box;        /* the borders sit inside the window, not outside it */
+
+  /* the dark green fill around the edges: top, right, bottom, left */
+  border-style: solid;
+  border-color: #081611;
+  border-width: calc(12 * var(--px)) calc(15 * var(--px)) calc(9 * var(--px)) calc(15 * var(--px));
+
+  /* the thin teal line: an inset shadow with no blur is just a sharp, square stripe */
+  box-shadow: inset 0 0 0 calc(4 * var(--px)) #142e27;
 }
