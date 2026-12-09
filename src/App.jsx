@@ -2,6 +2,19 @@ import { useState, useEffect } from 'react'
 import './App.css'
 import NavPanel from './components/NavPanel'
 import { pages } from './data/pages'
+import About from './pages/About'
+import Projects from './pages/Projects'
+import Skills from './pages/Skills'
+import Contact from './pages/Contact'
+import './pages/Pages.css'
+
+// Which component to show for each page id in pages.js
+const PAGE_COMPONENTS = {
+  about: About,
+  projects: Projects,
+  skills: Skills,
+  contact: Contact,
+}
 
 const DASH_WIDTH = 358 // native width of dashboard.png
 
@@ -25,10 +38,18 @@ function App() {
     return () => window.removeEventListener('resize', handleResize)
   }, []) // [] = set the listener up once, after the first render
 
+  // Look up the component for the selected page. Capitalised so JSX treats it as a component.
+  const CurrentPage = PAGE_COMPONENTS[selectedId]
+
   return (
     <>
       {/* The frame: --px is one art pixel in screen pixels, so the CSS can size it in whole art pixels */}
       <div className="frame" style={{ '--px': `${scale}px` }} />
+
+      {/* The screen inside the window, showing whichever page is selected */}
+      <section className="screen" style={{ '--px': `${scale}px` }}>
+        <CurrentPage />
+      </section>
 
     <main className="cockpit" style={{ transform: `scale(${scale})` }}>
       {pages.map((page) => (

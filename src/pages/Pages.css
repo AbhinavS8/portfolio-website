@@ -1,0 +1,108 @@
+/* The screen: the area inside the cockpit window where the open page shows.
+   --px is one art pixel in screen pixels (set in App.jsx), so it lines up with the frame:
+   the frame's edge + teal line is 16 art pixels at the top and 19 at the sides,
+   and the dashboard covers the bottom 45. */
+.screen {
+  position: fixed;
+  top: calc(20 * var(--px));
+  left: calc(23 * var(--px));
+  right: calc(23 * var(--px));
+  bottom: calc(49 * var(--px));
+  overflow-y: auto;               /* scroll inside the screen if a page is too long */
+  scrollbar-width: none;          /* hide the scrollbar (Firefox, and Chrome/Edge 121+); scrolling still works */
+  padding: 0 calc(4 * var(--px));
+
+  /* Body text font. To switch back, use: system-ui, 'Segoe UI', Roboto, sans-serif
+     (and font-size 17px). For another Fontsource font, npm install it, import it in
+     main.jsx, and put its name here. */
+  font-family: 'Handjet', sans-serif;
+  font-size: 19px;                /* main text size: Handjet is narrow, so keep it a little above normal */
+  line-height: 1.4;
+  letter-spacing: 0.03em;
+  color: #cfe9e1;                 /* soft mint, easy to read on the dark green */
+  text-align: left;
+}
+
+/* Hide the scrollbar in Safari and older Chrome too */
+.screen::-webkit-scrollbar {
+  display: none;
+}
+
+/* Pixel font for headings, to match the nav panels */
+.screen h1,
+.screen h2 {
+  font-family: 'Jersey 10', sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: #87ecd9;                 /* same aqua as the panels */
+  margin: 0 0 0.3em;
+}
+.screen h1 { font-size: 56px; line-height: 1; }
+.screen h2 { font-size: 28px; line-height: 1.1; }
+
+.screen p {
+  margin: 0 0 1em;
+  max-width: 65ch;                /* keep lines short enough to read comfortably */
+}
+
+.screen a {
+  color: #87ecd9;
+}
+.screen a:hover {
+  color: #e6fff4;
+}
+
+.tagline {
+  color: #e0a56a;                 /* the orange from the dashboard lights */
+}
+
+/* Project cards: as many 260px columns as fit */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+.card {
+  background: #0d241d;
+  border: 2px solid #142e27;      /* square corners on purpose, to match the pixel art */
+  padding: 16px;
+}
+
+/* Skill tags */
+.tags {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.2em;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tags li {
+  background: #142e27;
+  border: 2px solid #2b5a4e;
+  padding: 2px 10px;
+}
+
+/* Contact list: label on the left, link on the right */
+.contact-list {
+  list-style: none;
+  padding: 0;
+}
+.contact-list li {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 0.6em;
+}
+.contact-list .label {
+  font-family: 'Jersey 10', sans-serif;
+  font-size: 24px;
+  line-height: 1.2;
+  color: #e0a56a;
+  min-width: 5em;
+}
+
+/* The "built with" line on project cards */
+.card .tech {
+  color: #e0a56a;                 /* dashboard orange */
+  font-size: 0.85em;
+}
