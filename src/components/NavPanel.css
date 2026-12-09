@@ -5,6 +5,14 @@
   image-rendering: pixelated;   /* keep pixel art crisp */
   border: none;
   padding: 0;                   /* the box is only 32x19, so no default button padding */
-  font-size: 5px;               /* native-size text; the cockpit's scale makes it readable */
+
+  /* The space inside the dashed border is 28 art pixels wide. At 8px, "Projects"
+     is about 23.5 art pixels wide, so it leaves roughly 2 pixels of gap on each side.
+     (At 28px / 3 it was 27.5 wide, which touched the border.) */
+  font-family: 'Jersey 10', sans-serif;
+  color: #87ecd9;               /* same aqua as the panel's dashed border */
+  font-size: 8px;
+  line-height: 1;
+  -webkit-font-smoothing: none; /* on Mac, stops the letter edges going soft */
   cursor: pointer;
 }
