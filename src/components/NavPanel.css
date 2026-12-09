@@ -1,0 +1,9 @@
+.nav-panel {
+  background-image: url('../assets/navpanel.png');
+  background-size: 100% 100%;   /* stretch to fill the button */
+  image-rendering: pixelated;   /* keep pixel art crisp */
+  border: none;
+  width: 148px;
+  height: 84px;
+  cursor: pointer;
+}
