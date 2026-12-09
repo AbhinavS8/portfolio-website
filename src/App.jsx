@@ -12,6 +12,8 @@ function getScale() {
 
 function App() {
   const [scale, setScale] = useState(getScale())
+  // Which nav panel is selected. Starts on 'about'; holds a page id from pages.js.
+  const [selectedId, setSelectedId] = useState('about')
 
   useEffect(() => {
     function handleResize() {
@@ -34,6 +36,8 @@ function App() {
           key={page.id}        
           title={page.title}   
           pos={page.pos}
+          isSelected={page.id === selectedId}       // true for just one panel
+          onSelect={() => setSelectedId(page.id)}   // clicking makes this one selected
         />
       ))}
     </main>

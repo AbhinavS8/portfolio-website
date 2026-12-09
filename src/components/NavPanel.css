@@ -16,3 +16,17 @@
   -webkit-font-smoothing: none; /* on Mac, stops the letter edges going soft */
   cursor: pointer;
 }
+
+
+.nav-panel:hover {
+  filter: brightness(1.15);
+  background-image: url('../assets/navpanel-hover2.png');
+  /* outline: 1px solid #87ecd9;   */
+}
+
+
+.nav-panel.selected {
+  filter: brightness(1.4);
+  background-image: url('../assets/navpanel-select.png');
+  outline: 1px solid #e6fff4;   /* pale mint */
+}
