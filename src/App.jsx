@@ -20,8 +20,10 @@ const PAGE_COMPONENTS = {
 const DASH_WIDTH = 358 // native width of dashboard.png
 
 function getScale() {
-  // Whole numbers only, so every art pixel stays the same size and looks crisp
-  return Math.max(1, Math.floor(window.innerWidth / DASH_WIDTH))
+  // Any number, not just whole ones, so everything grows and shrinks smoothly with the window.
+  // Trade-off: at in-between sizes some art pixels end up 1 screen pixel wider than others.
+  // For perfectly even pixels, wrap it in Math.floor() again (it then jumps between sizes).
+  return Math.max(1, window.innerWidth / DASH_WIDTH)
 }
 
 function App() {

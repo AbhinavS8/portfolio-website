@@ -13,7 +13,8 @@ export default function FrameParts({ scale }) {
           alt=""                     // decoration only, so screen readers skip it
           style={{
             [part.side]: part.x * scale,   // becomes left: ... or right: ...
-            top: part.y * scale,
+            // yPercent: a % of the window's height. Otherwise y, in art pixels.
+            top: part.yPercent !== undefined ? `${part.yPercent}%` : part.y * scale,
             width: part.w * scale,
             height: part.h * scale,
           }}
