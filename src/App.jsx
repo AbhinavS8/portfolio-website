@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import './App.css'
 import NavPanel from './components/NavPanel'
+import FrameParts from './components/FrameParts'
 import { pages } from './data/pages'
 import About from './pages/About'
 import Projects from './pages/Projects'
@@ -50,6 +51,9 @@ function App() {
       <section className="screen" style={{ '--px': `${scale}px` }}>
         <CurrentPage />
       </section>
+
+      {/* Cockpit pieces on top of the frame. Comes after the screen so it draws over it. */}
+      <FrameParts scale={scale} />
 
     <main className="cockpit" style={{ transform: `scale(${scale})` }}>
       {pages.map((page) => (
