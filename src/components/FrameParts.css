@@ -1,0 +1,6 @@
+/* Cockpit pieces placed on top of the frame (positions come from frameParts.js) */
+.frame-part {
+  position: fixed;               /* placed against the browser window, like .frame */
+  pointer-events: none;          /* clicks go through to the page underneath */
+  image-rendering: pixelated;    /* scale up without blurring the pixel art */
+}

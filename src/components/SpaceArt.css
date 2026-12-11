@@ -1,0 +1,36 @@
+/* The stars behind every page. The PNG is 358x201 art pixels (same grid as the
+   dashboard), so we size one tile to 358 x 201 art pixels and repeat it. */
+.starfield {
+  position: fixed;
+  inset: 0;
+  background-color: #000;
+  background-image: url('../assets/backgrounds/starry-background.png');
+  background-size: calc(358 * var(--px)) calc(201 * var(--px));
+  background-repeat: repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+/* The left column of the window, where the page's picture goes.
+   It starts right at the inside of the teal line (16 art pixels down, 19 in)
+   and runs to the bottom of the window, so the dashboard hides its lower edge. */
+.space-art {
+  --art-width: 128;              /* art pixels; the text starts just to the right of this */
+  position: fixed;
+  top: calc(16 * var(--px));
+  left: calc(19 * var(--px));
+  bottom: 0;
+  width: calc(var(--art-width) * var(--px));
+  overflow: hidden;              /* anything taller than the screen gets cut off cleanly */
+  pointer-events: none;
+}
+
+/* Every art image: position and width in art pixels, height follows the PNG's shape */
+.space-art-img {
+  position: absolute;
+  left: calc(var(--x) * var(--px));
+  top: calc(var(--y) * var(--px));
+  width: calc(var(--w) * var(--px));
+  height: auto;
+  image-rendering: pixelated;    /* keep the pixels square and sharp when scaled up */
+}

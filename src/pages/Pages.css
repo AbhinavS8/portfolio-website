@@ -23,6 +23,12 @@
   text-align: left;
 }
 
+/* Pages with a picture on the left (see SpaceArt.css): start the text after the
+   picture's column (19 + 128 art pixels), plus a 4-pixel gap */
+.screen.with-art {
+  left: calc((19 + 128 + 4) * var(--px));
+}
+
 /* Hide the scrollbar in Safari and older Chrome too */
 .screen::-webkit-scrollbar {
   display: none;

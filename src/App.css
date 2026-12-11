@@ -5,7 +5,7 @@
   position: relative;            /* children with position:absolute are placed relative to this */
   width: 358px;
   height: 45px;
-  background-image: url('./assets/dashboard.png');
+  background-image: url('./assets/dashboardv2.png');
   background-size: 100% 100%;    /* the PNG is exported at 8x; squash it to the native box */
   image-rendering: pixelated;
   transform-origin: bottom center;
