@@ -24,8 +24,8 @@ const PAGES_WITH_ART = ['projects', 'skills', 'contact']
 
 // Page-switch speed: change these two numbers to make it faster or slower.
 // They're handed to the CSS as --fade and --stagger
-const FADE_MS = 500     // how long the text, or the picture, takes to fade
-const STAGGER_MS = 500  // the gap between the picture and the text
+const FADE_MS = 600     // how long the text, or the picture, takes to fade
+const STAGGER_MS = 300  // the gap between the picture and the text
 // How long the old page takes to disappear: the text fades, then the picture
 // starts STAGGER_MS later and takes FADE_MS. Only then is the new page swapped in.
 const FADE_OUT_MS = FADE_MS + STAGGER_MS

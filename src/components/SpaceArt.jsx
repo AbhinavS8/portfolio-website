@@ -19,10 +19,14 @@ function ArtImage({ src, x, y, w }) {
   )
 }
 
-// Where each moon goes: a zig-zag column next to Jupiter, one moon per project.
+// Where each moon goes, as percentages of the moon area (the visible part of the
+// left column). Moons are spread evenly from top to bottom, whatever the count,
+// and zig-zag between two columns next to Jupiter.
 // Add a project in content.js and a new moon shows up on its own.
-function moonPosition(index) {
-  return { x: 84 + (index % 2) * 20, y: 14 + index * 24 }
+function moonPosition(index, count) {
+  const left = index % 2 === 0 ? 64 : 86        // % of the column's width
+  const top = ((index + 0.5) / count) * 100     // % of the moon area's height: centre of each slot
+  return { left: `${left}%`, top: `${top}%` }
 }
 
 // The picture on the left side of the screen for each page.
@@ -35,10 +39,17 @@ export default function SpaceArt({ pageId, isFadingOut, style }) {
     art = (
       <>
         <ArtImage src={jupiter} x={0} y={0} w={70} />
-        {projects.map((project, index) => {
-          const { x, y } = moonPosition(index)
-          return <ArtImage key={project.title} src={moon} x={x} y={y} w={14} />
-        })}
+        <div className="moons">
+          {projects.map((project, index) => (
+            <img
+              key={project.title}
+              className="moon"
+              src={moon}
+              alt=""
+              style={moonPosition(index, projects.length)}
+            />
+          ))}
+        </div>
       </>
     )
   } else if (pageId === 'skills') {

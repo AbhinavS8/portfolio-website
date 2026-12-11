@@ -20,5 +20,5 @@ export const frameParts = [
   { id: 'top-left-tilted',  src: topLeftTilted,  side: 'left',  x: -30, y: -22, w: 83, h: 48, enterFrom: 'top' },
   { id: 'right-text-screens', src: rightTextScreens, side: 'right', x: -12, y: -14, w: 67, h: 47, enterFrom: 'top' },
   { id: 'far-left',         src: farLeft,        side: 'left',  x: -37, yPercent: 45, w: 59, h: 79, enterFrom: 'left' },
-  { id: 'far-right-graph',  src: farRightGraph,  side: 'right', x: -37, yPercent: 30, w: 59, h: 79, enterFrom: 'right' },
+  { id: 'far-right-graph',  src: farRightGraph,  side: 'right', x: -37, yPercent: 20, w: 59, h: 79, enterFrom: 'right' },
 ]

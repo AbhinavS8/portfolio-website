@@ -34,3 +34,20 @@
   height: auto;
   image-rendering: pixelated;    /* keep the pixels square and sharp when scaled up */
 }
+
+/* The area the moons spread over: the left column minus the part the dashboard
+   (45 art pixels tall) covers, so percentages only count the visible space */
+.moons {
+  position: absolute;
+  inset: 0 0 calc(45 * var(--px)) 0;
+}
+
+/* One moon: left/top are percentages set in SpaceArt.jsx.
+   The negative margin pulls it back by half its size (7 art pixels),
+   so the percentage marks the moon's centre, not its corner. */
+.moon {
+  position: absolute;
+  width: calc(14 * var(--px));
+  margin: calc(-7 * var(--px)) 0 0 calc(-7 * var(--px));
+  image-rendering: pixelated;
+}
