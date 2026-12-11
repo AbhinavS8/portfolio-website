@@ -8,7 +8,8 @@ export default function FrameParts({ scale }) {
       {frameParts.map((part) => (
         <img
           key={part.id}
-          className="frame-part"
+          // e.g. "frame-part enter-from-left": intro.css slides it in from that edge
+          className={`frame-part enter-from-${part.enterFrom}`}
           src={part.src}
           alt=""                     // decoration only, so screen readers skip it
           style={{

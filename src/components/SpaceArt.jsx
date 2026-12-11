@@ -2,7 +2,7 @@ import './SpaceArt.css'
 import { projects } from '../data/content'
 import jupiter from '../assets/backgrounds/jupiter.png'
 import moon from '../assets/backgrounds/moon.png'
-// import nebula from '../assets/backgrounds/nebula.png' // the Pillars of Creation, swapped out for the quasar
+// import nebula from '../assets/backgrounds/nebula.png' 
 import quasar from '../assets/backgrounds/quasar.png'
 import satellite from '../assets/backgrounds/satellitev3.png'
 
@@ -27,7 +27,8 @@ function moonPosition(index) {
 
 // The picture on the left side of the screen for each page.
 // `style` carries --px from App. A page with no picture here (About) just shows the stars.
-export default function SpaceArt({ pageId, style }) {
+// isFadingOut comes from App: true while the old page fades away (see intro.css).
+export default function SpaceArt({ pageId, isFadingOut, style }) {
   let art = null
 
   if (pageId === 'projects') {
@@ -50,7 +51,7 @@ export default function SpaceArt({ pageId, style }) {
   if (!art) return null // nothing to draw on this page
 
   return (
-    <div className="space-art" style={style}>
+    <div className={isFadingOut ? 'space-art fading-out' : 'space-art'} style={style}>
       {art}
     </div>
   )

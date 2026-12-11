@@ -9,6 +9,7 @@ import Projects from './pages/Projects'
 import Skills from './pages/Skills'
 import Contact from './pages/Contact'
 import './pages/Pages.css'
+import './intro.css'   // the start-up animation: parts slide in, then the text fades in
 
 // Which component to show for each page id in pages.js
 const PAGE_COMPONENTS = {
@@ -21,19 +22,42 @@ const PAGE_COMPONENTS = {
 // Pages that have a picture on the left (see SpaceArt.jsx); their text moves to the right
 const PAGES_WITH_ART = ['projects', 'skills', 'contact']
 
+// Page-switch speed: change these two numbers to make it faster or slower.
+// They're handed to the CSS as --fade and --stagger
+const FADE_MS = 500     // how long the text, or the picture, takes to fade
+const STAGGER_MS = 500  // the gap between the picture and the text
+// How long the old page takes to disappear: the text fades, then the picture
+// starts STAGGER_MS later and takes FADE_MS. Only then is the new page swapped in.
+const FADE_OUT_MS = FADE_MS + STAGGER_MS
+
 const DASH_WIDTH = 358 // native width of dashboard.png
 
 function getScale() {
   // Any number, not just whole ones, so everything grows and shrinks smoothly with the window.
-  // Trade-off: at in-between sizes some art pixels end up 1 screen pixel wider than others.
-  // For perfectly even pixels, wrap it in Math.floor() again (it then jumps between sizes).
   return Math.max(1, window.innerWidth / DASH_WIDTH)
 }
 
 function App() {
   const [scale, setScale] = useState(getScale())
   // Which nav panel is selected. Starts on 'about'; holds a page id from pages.js.
+  // It changes the moment you click, so the panel lights up straight away.
   const [selectedId, setSelectedId] = useState('about')
+  // Which page is actually on the screen. It lags behind selectedId
+  const [shownId, setShownId] = useState('about')
+
+  // No extra "isFading" state needed: we can work it out from the two above.
+  // If they differ, you've clicked a new page and the old one should fade out.
+  const isFadingOut = selectedId !== shownId
+
+  // While fading out, wait until the text AND the picture are gone, then swap in
+  // the new page. Taking it off isFadingOut makes everything fade back in.
+  // useEffect runs after a render whenever something in [isFadingOut, selectedId] changes.
+  useEffect(() => {
+    if (!isFadingOut) return
+    const timer = setTimeout(() => setShownId(selectedId), FADE_OUT_MS)
+    // if you click another panel mid-fade, React cancels this timer
+    return () => clearTimeout(timer)
+  }, [isFadingOut, selectedId])
 
   useEffect(() => {
     function handleResize() {
@@ -46,10 +70,14 @@ function App() {
   }, []) // [] = set the listener up once, after the first render
 
   // Look up the component for the selected page. Capitalised so JSX treats it as a component.
-  const CurrentPage = PAGE_COMPONENTS[selectedId]
+  const CurrentPage = PAGE_COMPONENTS[shownId]
 
   // One art pixel in screen pixels, as a CSS variable the stylesheets can use
-  const pxStyle = { '--px': `${scale}px` }
+  const pxStyle = {
+    '--px': `${scale}px`,
+    '--fade': `${FADE_MS}ms`,
+    '--stagger': `${STAGGER_MS}ms`,
+  }
 
   return (
     <>
@@ -57,7 +85,8 @@ function App() {
       <div className="starfield" style={pxStyle} />
 
       {/* The picture for the open page (nothing for About) */}
-      <SpaceArt pageId={selectedId} style={pxStyle} />
+      {/* isFadingOut: the picture fades out and back in together with the text */}
+      <SpaceArt pageId={shownId} isFadingOut={isFadingOut} style={pxStyle} />
 
       {/* The frame: --px is one art pixel in screen pixels, so the CSS can size it in whole art pixels */}
       <div className="frame" style={{ '--px': `${scale}px` }} />
@@ -65,16 +94,24 @@ function App() {
       {/* The screen inside the window, showing whichever page is selected */}
       {/* "with-art" pushes the text to the right when the page has a picture */}
       <section
-        className={PAGES_WITH_ART.includes(selectedId) ? 'screen with-art' : 'screen'}
+        className={PAGES_WITH_ART.includes(shownId) ? 'screen with-art' : 'screen'}
         style={pxStyle}
       >
-        <CurrentPage />
+        {/* Fades out when you pick another page, then back in with the new one (intro.css) */}
+        <div className={isFadingOut ? 'page fading-out' : 'page'}>
+          <CurrentPage />
+        </div>
       </section>
 
       {/* Cockpit pieces on top of the frame. Comes after the screen so it draws over it. */}
       <FrameParts scale={scale} />
 
-    <main className="cockpit" style={{ transform: `scale(${scale})` }}>
+    {/* "enter-from-bottom" (intro.css) slides the dashboard up from below on first load.
+        --px is passed too, so the CSS knows how tall the scaled-up dashboard is. */}
+    <main
+      className="cockpit enter-from-bottom"
+      style={{ transform: `scale(${scale})`, '--px': `${scale}px` }}
+    >
       {pages.map((page) => (
         <NavPanel
           key={page.id}        
