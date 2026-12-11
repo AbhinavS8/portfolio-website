@@ -2,7 +2,8 @@ import './SpaceArt.css'
 import { projects } from '../data/content'
 import jupiter from '../assets/backgrounds/jupiter.png'
 import moon from '../assets/backgrounds/moon.png'
-import nebula from '../assets/backgrounds/nebula.png'
+// import nebula from '../assets/backgrounds/nebula.png' // the Pillars of Creation, swapped out for the quasar
+import quasar from '../assets/backgrounds/quasar.png'
 import satellite from '../assets/backgrounds/satellitev3.png'
 
 // One art image, placed and sized in art pixels (x, y, w are numbers of art pixels).
@@ -40,7 +41,8 @@ export default function SpaceArt({ pageId, style }) {
       </>
     )
   } else if (pageId === 'skills') {
-    art = <ArtImage src={nebula} x={16} y={10} w={85} />
+    art = <ArtImage src={quasar} x={6} y={24} w={119} />
+    // To go back to the nebula: art = <ArtImage src={nebula} x={16} y={10} w={85} />
   } else if (pageId === 'contact') {
     art = <ArtImage src={satellite} x={8} y={34} w={110} />
   }
