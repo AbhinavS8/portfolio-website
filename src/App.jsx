@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import './App.css'
 import NavPanel from './components/NavPanel'
+import SpaceArt from './components/SpaceArt'
 import FrameParts from './components/FrameParts'
 import { pages } from './data/pages'
 import About from './pages/About'
@@ -16,6 +17,9 @@ const PAGE_COMPONENTS = {
   skills: Skills,
   contact: Contact,
 }
+
+// Pages that have a picture on the left (see SpaceArt.jsx); their text moves to the right
+const PAGES_WITH_ART = ['projects', 'skills', 'contact']
 
 const DASH_WIDTH = 358 // native width of dashboard.png
 
@@ -44,13 +48,26 @@ function App() {
   // Look up the component for the selected page. Capitalised so JSX treats it as a component.
   const CurrentPage = PAGE_COMPONENTS[selectedId]
 
+  // One art pixel in screen pixels, as a CSS variable the stylesheets can use
+  const pxStyle = { '--px': `${scale}px` }
+
   return (
     <>
+      {/* Stars behind every page. It comes first, so everything after it is drawn on top. */}
+      <div className="starfield" style={pxStyle} />
+
+      {/* The picture for the open page (nothing for About) */}
+      <SpaceArt pageId={selectedId} style={pxStyle} />
+
       {/* The frame: --px is one art pixel in screen pixels, so the CSS can size it in whole art pixels */}
       <div className="frame" style={{ '--px': `${scale}px` }} />
 
       {/* The screen inside the window, showing whichever page is selected */}
-      <section className="screen" style={{ '--px': `${scale}px` }}>
+      {/* "with-art" pushes the text to the right when the page has a picture */}
+      <section
+        className={PAGES_WITH_ART.includes(selectedId) ? 'screen with-art' : 'screen'}
+        style={pxStyle}
+      >
         <CurrentPage />
       </section>
 
