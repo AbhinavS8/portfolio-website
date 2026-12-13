@@ -10,7 +10,7 @@ import Projects from './pages/Projects'
 import Skills from './pages/Skills'
 import Contact from './pages/Contact'
 import './pages/Pages.css'
-import './intro.css'   // the start-up animation: parts slide in, then the text fades in
+import './intro.css'   // the start-up animation: parts slide in, then the text flickers on
 
 // Which component to show for each page id in pages.js
 const PAGE_COMPONENTS = {
@@ -25,7 +25,7 @@ const PAGES_WITH_ART = ['projects', 'skills', 'contact']
 
 // Page-switch speed: change these two numbers to make it faster or slower.
 // They're handed to the CSS as --fade and --stagger
-const FADE_MS = 600     // how long the text, or the picture, takes to fade
+const FADE_MS = 600     // how long the text flickers in/out, or the picture takes to fade
 const STAGGER_MS = 300  // the gap between the picture and the text
 // How long the old page takes to disappear: the text fades, then the picture
 // starts STAGGER_MS later and takes FADE_MS. Only then is the new page swapped in.
@@ -93,15 +93,20 @@ function App() {
       <div className="frame" style={{ '--px': `${scale}px` }} />
 
       {/* The screen inside the window, showing whichever page is selected */}
-      {/* "with-art" pushes the text to the right when the page has a picture */}
+      {/* "with-art" pushes the text to the right when the page has a picture.
+          "fading-out" here makes the outline flicker out with the text (intro.css).
+          The `${...}` is a template string: JavaScript fills in each ${} part. */}
       <section
-        className={PAGES_WITH_ART.includes(shownId) ? 'screen with-art' : 'screen'}
+        className={`screen ${PAGES_WITH_ART.includes(shownId) ? 'with-art' : ''} ${isFadingOut ? 'fading-out' : ''}`}
         style={pxStyle}
       >
-        {/* Fades out when you pick another page, then back in with the new one (intro.css) */}
+        {/* Flickers out when you pick another page, then back in with the new one (intro.css) */}
         <div className={isFadingOut ? 'page fading-out' : 'page'}>
           <CurrentPage />
         </div>
+        {/* The hologram outline. It's its own element, after .page, so it's drawn on
+            top of the text and never gets covered by cards (Pages.css). */}
+        <div className="screen-outline" />
       </section>
 
       {/* Cockpit pieces on top of the frame. Comes after the screen so it draws over it. */}

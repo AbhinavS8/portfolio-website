@@ -8,9 +8,8 @@
   left: calc(23 * var(--px));
   right: calc(23 * var(--px));
   bottom: calc(49 * var(--px));
-  overflow-y: auto;               /* scroll inside the screen if a page is too long */
-  scrollbar-width: none;          /* hide the scrollbar (Firefox, and Chrome/Edge 121+); scrolling still works */
-  padding: 0 calc(4 * var(--px));
+  overflow: hidden;               /* the scan bar is clipped to the box; .page does the scrolling */
+  box-sizing: border-box;
 
   /* Body text font. To switch back, use: system-ui, 'Segoe UI', Roboto, sans-serif
      (and font-size 17px). For another Fontsource font, npm install it, import it in
@@ -19,7 +18,16 @@
   font-size: 19px;                /* main text size: Handjet is narrow, so keep it a little above normal */
   line-height: 1.4;
   letter-spacing: 0.03em;
-  color: #cfe9e1;                 /* soft mint, easy to read on the dark green */
+  /* The text box's colours, in one place. These are CSS custom properties
+     ("variables"): set once here, used below with var(--name). Every element
+     inside .screen can read them, so changing one line recolours the lot. */
+  --holo-bright: #87ecd9;         /* headings, links, outline: aqua, like the nav panels */
+  --holo-accent: #e0a56a;         /* tagline, labels, "built with": the dashboard-light orange */
+  --holo-text:   #cfe9e1;         /* body text: soft mint, easy to read on black */
+  --holo-rgb:    135, 236, 217;   /* --holo-bright as plain numbers, for rgba() below */
+  /* To try the amber look again, swap in: #ffb05c, #c98a52, #f2dcc0, 255, 176, 92 */
+
+  color: var(--holo-text);
   text-align: left;
 }
 
@@ -29,9 +37,101 @@
   left: calc((19 + 128 + 4) * var(--px));
 }
 
+/* The hologram box is two layers, both flickering together (intro.css):
+   - .screen::before, the see-through panel BEHIND the text
+   - .screen-outline, the 1-art-pixel aqua border IN FRONT of the text
+   They're split because a panel in front would tint the text, and a border
+   behind gets covered by anything that touches the edge, like the cards.
+   Layers that overlap are drawn in page order, so ::before (first thing inside
+   .screen) is at the back, and .screen-outline (after .page in App.jsx) is in
+   front. z-index: 1 makes sure, even when .page's animation lifts it up a layer.
+   No blur anywhere, to keep it pixel-sharp. */
+.screen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  /* Translucent panel: black at 70% opacity, so the
+     stars still show through dimly. The 4th rgba number is the opacity: raise
+     it for a more solid panel, lower it to see more stars. */
+  background: rgba(0, 0, 0, 0.7);
+  pointer-events: none;           /* clicks go through to the links underneath */
+}
+
+.screen-outline {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: var(--px) solid rgba(var(--holo-rgb), 0.75);
+  pointer-events: none;           /* clicks go through to the links underneath */
+}
+
+/* The page itself lives inside the box and scrolls if it's too long.
+   It's split from .screen so the outline and scan bar stay put while you scroll. */
+.page {
+  height: 100%;
+  box-sizing: border-box;
+  overflow-y: auto;
+  scrollbar-width: none;          /* hide the scrollbar (Firefox, and Chrome/Edge 121+); scrolling still works */
+  padding: calc(3 * var(--px)) calc(4 * var(--px));
+}
+
 /* Hide the scrollbar in Safari and older Chrome too */
-.screen::-webkit-scrollbar {
+.page::-webkit-scrollbar {
   display: none;
+}
+
+/* The scan bar: a wide, faint band that gets a little brighter at its bottom edge,
+   sweeping from top to bottom over and over. ::after is a "pseudo-element":
+   an extra box CSS adds to .screen without any new JSX. It comes after .page,
+   so it's drawn over the text. The gradient uses hard stops (no smooth blend),
+   so it looks like rows of pixels. */
+.screen::after {
+  content: '';                    /* a pseudo-element only shows up if it has content */
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(12 * var(--px));
+  background: linear-gradient(
+    to bottom,
+    rgba(var(--holo-rgb), 0.015) 0 25%,
+    rgba(var(--holo-rgb), 0.03) 25% 50%,
+    rgba(var(--holo-rgb), 0.05) 50% 75%,
+    rgba(var(--holo-rgb), 0.08) 75% 100%
+  );
+  pointer-events: none;           /* clicks go through to the links underneath */
+  z-index: 1;                     /* over the text, like the outline */
+  animation: scan-bar 12s linear infinite;
+
+  /* Hidden while pages switch. A transition with 0ms duration and a delay is a
+     "snap after a wait": when .fading-out goes away, the bar waits until the
+     new text has finished flickering in (--stagger + --fade, from App.jsx),
+     then pops back. When .fading-out is added, it hides straight away. */
+  transition: opacity 0ms linear calc(var(--stagger) + var(--fade));
+}
+.screen.fading-out::after {
+  opacity: 0;
+  transition-delay: 0ms;
+}
+
+/* Moves the bar from just above the box to just below it, then waits there
+   (out of sight) before the next sweep. animation-delay only applies once, so
+   the pause is built into the keyframes instead: the sweep takes the first 40%
+   of the 12s (about 5s), and the bar sits below the box for the other ~7s.
+   Change 12s above for a longer or shorter cycle, or 40% for a faster or
+   slower sweep. top as a % is a share of the box's height, so it works
+   whatever size the window is. */
+@keyframes scan-bar {
+  0%   { top: calc(-12 * var(--px)); }
+  40%  { top: 100%; }
+  100% { top: 100%; }
+}
+
+/* Less motion: hide the scan bar */
+@media (prefers-reduced-motion: reduce) {
+  .screen::after {
+    display: none;
+  }
 }
 
 /* Pixel font for headings, to match the nav panels */
@@ -40,7 +140,7 @@
   font-family: 'Jersey 10', sans-serif;
   font-weight: 400;
   letter-spacing: 0.02em;
-  color: #87ecd9;                 /* same aqua as the panels */
+  color: var(--holo-bright);
   margin: 0 0 0.3em;
 }
 .screen h1 { font-size: 56px; line-height: 1; }
@@ -52,14 +152,14 @@
 }
 
 .screen a {
-  color: #87ecd9;
+  color: var(--holo-bright);
 }
 .screen a:hover {
-  color: #e6fff4;
+  color: #e6fff4;                 /* paler aqua on hover */
 }
 
 .tagline {
-  color: #e0a56a;                 /* the orange from the dashboard lights */
+  color: var(--holo-accent);
 }
 
 /* Project cards: as many 260px columns as fit */
@@ -69,8 +169,8 @@
   gap: 16px;
 }
 .card {
-  background: #0d241d;
-  border: 2px solid #142e27;      /* square corners on purpose, to match the pixel art */
+  background: rgba(var(--holo-rgb), 0.05);   /* a faint amber wash over the black */
+  border: 2px solid rgba(var(--holo-rgb), 0.25);  /* square corners on purpose, to match the pixel art */
   padding: 16px;
 }
 
@@ -84,8 +184,8 @@
   gap: 8px;
 }
 .tags li {
-  background: #142e27;
-  border: 2px solid #2b5a4e;
+  background: rgba(var(--holo-rgb), 0.1);
+  border: 2px solid rgba(var(--holo-rgb), 0.4);
   padding: 2px 10px;
 }
 
@@ -103,12 +203,12 @@
   font-family: 'Jersey 10', sans-serif;
   font-size: 24px;
   line-height: 1.2;
-  color: #e0a56a;
+  color: var(--holo-accent);
   min-width: 5em;
 }
 
 /* The "built with" line on project cards */
 .card .tech {
-  color: #e0a56a;                 /* dashboard orange */
+  color: var(--holo-accent);
   font-size: 0.85em;
 }
