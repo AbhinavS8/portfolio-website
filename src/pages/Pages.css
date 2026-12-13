@@ -37,7 +37,7 @@
   left: calc((19 + 128 + 4) * var(--px));
 }
 
-/* The hologram box is two layers, both flickering together (intro.css):
+/* The hologram box is two layers, both fading together (intro.css):
    - .screen::before, the see-through panel BEHIND the text
    - .screen-outline, the 1-art-pixel aqua border IN FRONT of the text
    They're split because a panel in front would tint the text, and a border
@@ -105,7 +105,7 @@
 
   /* Hidden while pages switch. A transition with 0ms duration and a delay is a
      "snap after a wait": when .fading-out goes away, the bar waits until the
-     new text has finished flickering in (--stagger + --fade, from App.jsx),
+     new text has finished fading in (--stagger + --fade, from App.jsx),
      then pops back. When .fading-out is added, it hides straight away. */
   transition: opacity 0ms linear calc(var(--stagger) + var(--fade));
 }

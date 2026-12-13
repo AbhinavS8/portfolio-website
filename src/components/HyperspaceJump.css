@@ -1,0 +1,23 @@
+/* The hyperspace clip. It covers the whole window like the starfield, but the
+   frame and dashboard are drawn on top, so you only see it through the windshield.
+   App.jsx puts it straight after the starfield and before the picture and text. */
+.hyperspace {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;          /* fill the window, cropping the edges if the shape differs */
+  image-rendering: pixelated; /* keep the pixel-art streaks sharp when scaled up */
+  pointer-events: none;
+
+  /* "screen" blending: black parts of the video become see-through and bright
+     parts add light on top. The clips have black backgrounds, so the real
+     starfield shows through and only the streaks are drawn over it. */
+  mix-blend-mode: screen;
+
+  opacity: 0;
+  transition: opacity 150ms ease;  /* quick fade, so the start and end don't pop */
+}
+.hyperspace.visible {
+  opacity: 1;
+}

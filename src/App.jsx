@@ -4,13 +4,16 @@ import NavPanel from './components/NavPanel'
 import SpaceArt from './components/SpaceArt'
 import FrameParts from './components/FrameParts'
 import DashLights from './components/DashLights'
+import HyperspaceJump from './components/HyperspaceJump'
+import { HYPERSPACE_ENABLED, HYPERSPACE_MS } from './data/hyperspace'
+import usePrefersReducedMotion from './hooks/usePrefersReducedMotion'
 import { pages } from './data/pages'
 import About from './pages/About'
 import Projects from './pages/Projects'
 import Skills from './pages/Skills'
 import Contact from './pages/Contact'
 import './pages/Pages.css'
-import './intro.css'   // the start-up animation: parts slide in, then the text flickers on
+import './intro.css'   // the start-up animation: parts slide in, then the text fades in
 
 // Which component to show for each page id in pages.js
 const PAGE_COMPONENTS = {
@@ -25,7 +28,7 @@ const PAGES_WITH_ART = ['projects', 'skills', 'contact']
 
 // Page-switch speed: change these two numbers to make it faster or slower.
 // They're handed to the CSS as --fade and --stagger
-const FADE_MS = 600     // how long the text flickers in/out, or the picture takes to fade
+const FADE_MS = 600     // how long the text, or the picture, takes to fade
 const STAGGER_MS = 300  // the gap between the picture and the text
 // How long the old page takes to disappear: the text fades, then the picture
 // starts STAGGER_MS later and takes FADE_MS. Only then is the new page swapped in.
@@ -50,15 +53,33 @@ function App() {
   // If they differ, you've clicked a new page and the old one should fade out.
   const isFadingOut = selectedId !== shownId
 
-  // While fading out, wait until the text AND the picture are gone, then swap in
-  // the new page. Taking it off isFadingOut makes everything fade back in.
-  // useEffect runs after a render whenever something in [isFadingOut, selectedId] changes.
+  // True while the hyperspace clip plays, between the old page leaving and the new one arriving
+  const [isJumping, setIsJumping] = useState(false)
+  // No jump (so no extra wait) if it's switched off, or the visitor asked for less motion
+  const reducedMotion = usePrefersReducedMotion()
+  const jumpMs = HYPERSPACE_ENABLED && !reducedMotion ? HYPERSPACE_MS : 0
+
+  // A page switch happens in three steps:
+  //   1. the text and the picture fade out           (FADE_OUT_MS)
+  //   2. once they're both gone, the jump plays       (jumpMs)
+  //   3. the new page is swapped in and fades in
+  // Two timers, both started at the click, mark the end of step 1 and step 2.
+  // useEffect runs after a render whenever something in [isFadingOut, selectedId, jumpMs] changes.
   useEffect(() => {
     if (!isFadingOut) return
-    const timer = setTimeout(() => setShownId(selectedId), FADE_OUT_MS)
-    // if you click another panel mid-fade, React cancels this timer
-    return () => clearTimeout(timer)
-  }, [isFadingOut, selectedId])
+    const jumpTimer = setTimeout(() => setIsJumping(true), FADE_OUT_MS)
+    const swapTimer = setTimeout(() => {
+      setIsJumping(false)
+      setShownId(selectedId)
+    }, FADE_OUT_MS + jumpMs)
+    // Cleanup: if you click another panel mid-switch, React cancels both timers
+    // and the sequence starts again for the new page.
+    return () => {
+      clearTimeout(jumpTimer)
+      clearTimeout(swapTimer)
+      setIsJumping(false)
+    }
+  }, [isFadingOut, selectedId, jumpMs])
 
   useEffect(() => {
     function handleResize() {
@@ -83,7 +104,13 @@ function App() {
   return (
     <>
       {/* Stars behind every page. It comes first, so everything after it is drawn on top. */}
-      <div className="starfield" style={pxStyle} />
+      {/* During the hyperspace jump the stars are hidden ("no-stars", SpaceArt.css),
+          so only the clip's own streaks show in the windshield */}
+      <div className={isJumping ? 'starfield no-stars' : 'starfield'} style={pxStyle} />
+
+      {/* The hyperspace jump: plays over the stars once the old page has fully
+          faded out. Which clip it plays is set in data/hyperspace.js. */}
+      <HyperspaceJump jumping={isJumping} />
 
       {/* The picture for the open page (nothing for About) */}
       {/* isFadingOut: the picture fades out and back in together with the text */}
@@ -94,7 +121,7 @@ function App() {
 
       {/* The screen inside the window, showing whichever page is selected */}
       {/* "with-art" pushes the text to the right when the page has a picture.
-          "fading-out" here makes the outline flicker out with the text (intro.css).
+          "fading-out" here makes the outline fade out with the text (intro.css).
           The `${...}` is a template string: JavaScript fills in each ${} part. */}
       <section
         className={`screen ${PAGES_WITH_ART.includes(shownId) ? 'with-art' : ''} ${isFadingOut ? 'fading-out' : ''}`}

@@ -11,6 +11,13 @@
   pointer-events: none;
 }
 
+/* While the hyperspace jump plays (App adds "no-stars"), drop the star picture
+   and keep the plain black behind it, so the clip's streaks are the only thing
+   in the windshield. They come back when the new page is swapped in. */
+.starfield.no-stars {
+  background-image: none;
+}
+
 /* The left column of the window, where the page's picture goes.
    It starts right at the inside of the teal line (16 art pixels down, 19 in)
    and runs to the bottom of the window, so the dashboard hides its lower edge. */

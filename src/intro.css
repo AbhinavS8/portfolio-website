@@ -2,7 +2,7 @@
    Start-up animation
    1. The cockpit pieces slide in from the edge they're nearest to:
       dashboard from below, then the side screens, then the ceiling screens.
-   2. Once they've landed, the page text flickers on like a hologram.
+   2. Once they've landed, the page text fades in.
 
    No React state is needed: a CSS animation plays once, when its element first
    appears on the page, which is exactly when React first renders (mounts) it.
@@ -19,27 +19,16 @@
   to   { translate: 0 0; }
 }
 
-/* Hologram flicker. Instead of gliding smoothly from 0 to 1 like a fade, the
-   text comes on with one quick, soft blink, like a projector catching.
-   The trick is the timing function steps(1, end) used below: it makes each
-   keyframe jump straight to its value instead of blending between them, so
-   the blink is a crisp on/off that suits the pixel art.
-   To make it stronger, add more keyframes or push the dip closer to 0. */
-@keyframes holo-flicker-in {
-  0%   { opacity: 0; }
-  25%  { opacity: 0.8; }
-  40%  { opacity: 0.5; }
-  55%  { opacity: 1; }
-  100% { opacity: 1; }
+/* Smooth fade for the text box. (The hologram flicker used to live here: it
+   used steps(1, end) to make keyframes snap instead of blend.) */
+@keyframes holo-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
-/* The same idea backwards: one soft blink, then it cuts out. */
-@keyframes holo-flicker-out {
-  0%   { opacity: 1; }
-  30%  { opacity: 0.6; }
-  45%  { opacity: 0.9; }
-  60%  { opacity: 0; }
-  100% { opacity: 0; }
+@keyframes holo-fade-out {
+  from { opacity: 1; }
+  to   { opacity: 0; }
 }
 
 /* Shared timing for everything that slides. "both" means: before the delay is
@@ -65,44 +54,44 @@
   --start: 0 calc(50 * var(--px));
 }
 
-/* The text box flickers on after the parts land (they finish around 1 second). */
+/* The text box fades in after the parts land (they finish around 1 second). */
 .screen {
-  animation: holo-flicker-in 600ms steps(1, end) 900ms both;
+  animation: holo-fade-in 600ms ease-out 900ms both;
 }
 
 /* Switching pages.
-   The text uses animations (keyframes), not a transition, because a transition
-   can only glide between two values and a flicker needs lots of steps.
+   The text uses animations (keyframes) rather than a transition, so the
+   outline layers can share the exact same timing.
    The neat part: changing an element's animation-name starts that animation
    from the beginning. So when App adds the "fading-out" class, the text plays
-   holo-flicker-out; when App removes it (new page swapped in), it goes back to
-   holo-flicker-in, which plays again from the start. No extra React state needed.
+   holo-fade-out; when App removes it (new page swapped in), it goes back to
+   holo-fade-in, which plays again from the start. No extra React state needed.
    The picture is "outside" the text, like the stage around an actor:
-     leaving:  text flickers out first, picture fades --stagger later
-     arriving: picture fades in first,  text flickers in --stagger later
+     leaving:  text fades out first,   picture fades --stagger later
+     arriving: picture fades in first, text fades in --stagger later
    --fade and --stagger come from FADE_MS and STAGGER_MS at the top of App.jsx,
    so that's the one place to change the speed.
    App waits FADE_OUT_MS (fade + stagger) before swapping pages.
-   The text flicker is on .page, an inner box, so it doesn't clash with the
-   start-up flicker on .screen. "both" keeps it hidden during the delay and
+   The text fade is on .page, an inner box, so it doesn't clash with the
+   start-up fade on .screen. "both" keeps it hidden during the delay and
    holds the last frame when it ends. */
 .page {
-  animation: holo-flicker-in var(--fade) steps(1, end) var(--stagger) both;   /* arriving: wait for the picture */
+  animation: holo-fade-in var(--fade) ease var(--stagger) both;   /* arriving: wait for the picture */
 }
 .page.fading-out {
-  animation: holo-flicker-out var(--fade) steps(1, end) 0ms both;             /* leaving: go straight away */
+  animation: holo-fade-out var(--fade) ease 0ms both;             /* leaving: go straight away */
   opacity: 0;
 }
 
-/* The outline and panel flicker too, in step with the text: same keyframes,
-   same timing. They flicker out with the text, and back in with the new page. */
+/* The outline and panel fade too, in step with the text: same keyframes,
+   same timing. They fade out with the text, and back in with the new page. */
 .screen::before,
 .screen-outline {
-  animation: holo-flicker-in var(--fade) steps(1, end) var(--stagger) both;
+  animation: holo-fade-in var(--fade) ease var(--stagger) both;
 }
 .screen.fading-out::before,
 .screen.fading-out .screen-outline {
-  animation: holo-flicker-out var(--fade) steps(1, end) 0ms both;
+  animation: holo-fade-out var(--fade) ease 0ms both;
 }
 
 .space-art {
@@ -121,9 +110,8 @@
   transition-delay: var(--stagger);        /* leaving: linger after the text */
 }
 
-/* People who've asked their OS for less motion: no sliding, no flicker or
-   glitch (flashing can be uncomfortable), and the scan bar stays still
-   (see Pages.css). The text just fades in and out quickly instead. */
+/* People who've asked their OS for less motion: no sliding, the scan bar is
+   hidden (see Pages.css), and the text just fades in and out quickly. */
 @media (prefers-reduced-motion: reduce) {
   .enter-from-bottom,
   .enter-from-left,

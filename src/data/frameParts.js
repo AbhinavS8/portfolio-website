@@ -34,7 +34,7 @@ export const frameParts = [
     writing: { blank: topLeftTiltedBlank, ink: topLeftTiltedInk, mode: 'type', slant: 0.55, speed: 70 } },
   { id: 'right-text-screens', src: rightTextScreens, side: 'right', x: -12, y: -14, w: 67, h: 47, enterFrom: 'top',
     writing: { blank: rightTextBlank, ink: rightTextInk, mode: 'type', splitX: 32 } },
-  { id: 'far-left',         src: farLeft,        side: 'left',  x: -37, yPercent: 45, w: 59, h: 79, enterFrom: 'left' },
+  { id: 'far-left',         src: farLeft,        side: 'left',  x: -37, yPercent: 30, w: 59, h: 79, enterFrom: 'left' },
   { id: 'far-right-graph',  src: farRightGraph,  side: 'right', x: -37, yPercent: 20, w: 59, h: 79, enterFrom: 'right',
     writing: { blank: farRightGraphBlank, ink: farRightGraphInk, mode: 'graph' } },
 ]
