@@ -3,6 +3,7 @@ import './App.css'
 import NavPanel from './components/NavPanel'
 import SpaceArt from './components/SpaceArt'
 import FrameParts from './components/FrameParts'
+import DashLights from './components/DashLights'
 import { pages } from './data/pages'
 import About from './pages/About'
 import Projects from './pages/Projects'
@@ -112,6 +113,8 @@ function App() {
       className="cockpit enter-from-bottom"
       style={{ transform: `scale(${scale})`, '--px': `${scale}px` }}
     >
+      {/* The blinking lights on the dashboard (DashLights.jsx) */}
+      <DashLights />
       {pages.map((page) => (
         <NavPanel
           key={page.id}        

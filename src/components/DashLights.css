@@ -1,0 +1,12 @@
+/* The layer of lights covers the whole dashboard box (358 x 45 art pixels) */
+.dash-lights {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;   /* clicks go through to the nav panels */
+}
+
+/* One light. No transition on purpose: old 8-bit lamps snap from one colour
+   to the next instead of fading. */
+.dash-light {
+  position: absolute;
+}
