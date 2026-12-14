@@ -5,13 +5,15 @@ import moon from '../assets/backgrounds/moon.png'
 // import nebula from '../assets/backgrounds/nebula.png' 
 import quasar from '../assets/backgrounds/quasar.png'
 import satellite from '../assets/backgrounds/satellitev3.png'
+import earth from '../assets/backgrounds/earth.png'
 
 // One art image, placed and sized in art pixels (x, y, w are numbers of art pixels).
 // --px comes from the parent, so the image grows with the rest of the cockpit.
-function ArtImage({ src, x, y, w }) {
+// className is optional: pass one to give a single picture its own CSS (like Earth's bob).
+function ArtImage({ src, x, y, w, className = '' }) {
   return (
     <img
-      className="space-art-img"
+      className={`space-art-img ${className}`}
       src={src}
       alt=""                       // decoration only, so screen readers skip it
       style={{ '--x': x, '--y': y, '--w': w }}
@@ -30,12 +32,16 @@ function moonPosition(index, count) {
 }
 
 // The picture on the left side of the screen for each page.
-// `style` carries --px from App. A page with no picture here (About) just shows the stars.
+// `style` carries --px from App. A page with no picture here just shows the stars.
 // isFadingOut comes from App: true while the old page fades away (see intro.css).
 export default function SpaceArt({ pageId, isFadingOut, style }) {
   let art = null
 
-  if (pageId === 'projects') {
+  if (pageId === 'about') {
+    // Earth, 104x104 art pixels (a 100-pixel globe plus its 1-pixel atmosphere ring).
+    // The "earth" class (SpaceArt.css) adds the slow bob, not a real rotation.
+    art = <ArtImage src={earth} x={12} y={22} w={104} className="earth" />
+  } else if (pageId === 'projects') {
     art = (
       <>
         <ArtImage src={jupiter} x={0} y={0} w={70} />

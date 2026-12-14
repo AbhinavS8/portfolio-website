@@ -58,3 +58,20 @@
   margin: calc(-7 * var(--px)) 0 0 calc(-7 * var(--px));
   image-rendering: pixelated;
 }
+
+/* Earth on the About page drifts up and down by 2 art pixels, very slowly.
+   steps() makes it jump a whole art pixel at a time, so it stays pixel-sharp
+   instead of sliding smoothly between pixels. */
+.earth {
+  animation: earth-bob 8s steps(3, jump-none) infinite alternate;
+}
+
+@keyframes earth-bob {
+  from { transform: translateY(0); }
+  to   { transform: translateY(calc(-2 * var(--px))); }
+}
+
+/* Visitors who ask their system for less motion get a still Earth */
+@media (prefers-reduced-motion: reduce) {
+  .earth { animation: none; }
+}

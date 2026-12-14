@@ -12,7 +12,7 @@
 //   hyperspace-jump-pixel-v3-thin-chunky.mp4
 //   hyperspace-jump-pixel-v3-thin-fine.mp4
 //   hyperspace-jump-smooth.mp4           not pixel art: smooth, full-HD streaks
-export const HYPERSPACE_CLIP = 'hyperspace-jump-pixel-v3-thin-fine.mp4'
+export const HYPERSPACE_CLIP = 'hyperspace-jump-light-ramp-neutral.mp4'
 
 // Set to false to switch the jump off completely
 export const HYPERSPACE_ENABLED = true

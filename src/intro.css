@@ -97,8 +97,8 @@
 .space-art {
   transition: opacity var(--fade) ease 0ms;   /* arriving: straight away */
 }
-/* Coming from About (no picture), the picture is brand new, so there's no old
-   opacity to transition from. @starting-style says "pretend it started at 0",
+/* On first load the picture is brand new, so there's no old opacity to
+   transition from. @starting-style says "pretend it started at 0",
    so the same transition fades it in when it first appears. */
 @starting-style {
   .space-art {

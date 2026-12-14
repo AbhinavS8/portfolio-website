@@ -24,7 +24,7 @@ const PAGE_COMPONENTS = {
 }
 
 // Pages that have a picture on the left (see SpaceArt.jsx); their text moves to the right
-const PAGES_WITH_ART = ['projects', 'skills', 'contact']
+const PAGES_WITH_ART = ['about', 'projects', 'skills', 'contact']
 
 // Page-switch speed: change these two numbers to make it faster or slower.
 // They're handed to the CSS as --fade and --stagger
