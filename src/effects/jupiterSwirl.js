@@ -10,7 +10,7 @@ import { getPixels, copyPixel } from './pixels'
 
 const WIDTH = 70
 const HEIGHT = 150
-const FRAMES_PER_LOOP = 240 // at 8 fps: one slow swirl every 30 seconds
+const FRAMES_PER_LOOP = 15 // at one frame every 2 seconds: one slow swirl every 30 seconds
 
 // The red spot is an oval, tilted to follow the bands (measured from jupiter.png)
 const SPOT = { x: 22, y: 74, long: 44, short: 16, angle: (118 * Math.PI) / 180 }
@@ -67,4 +67,5 @@ function setup([img]) {
   }
 }
 
-export default { sources: [jupiter], width: WIDTH, height: HEIGHT, fps: 8, setup }
+// fps 0.5 = one frame every 2 seconds, like the dashboard lights
+export default { sources: [jupiter], width: WIDTH, height: HEIGHT, fps: 0.5, setup }

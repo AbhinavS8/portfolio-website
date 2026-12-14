@@ -16,7 +16,7 @@ const BEAMS = [
   { tip: [14.5, 90.5], start: 30 },
 ]
 const SHORTEST = 0.75         // how far it pulls back: 75% of the outside part stays
-const FRAMES_PER_LOOP = 100   // at 10 fps, one pulse every 10 seconds
+const FRAMES_PER_LOOP = 10    // at one frame every 2 seconds, one pulse every 20 seconds
 const BRIGHTEN = 0.3          // at full length: move each beam pixel 30% of the way to white
 const DIM = 0.2               // pulled in: darken each beam pixel by 20%
 
@@ -70,4 +70,5 @@ function setup([img]) {
   }
 }
 
-export default { sources: [quasar], width: WIDTH, height: HEIGHT, fps: 10, setup }
+// fps 0.5 = one frame every 2 seconds, like the dashboard lights
+export default { sources: [quasar], width: WIDTH, height: HEIGHT, fps: 0.5, setup }

@@ -13,7 +13,7 @@ const SIZE = 104            // picture size in art pixels
 const RADIUS = 50           // the globe itself (the rest is the atmosphere ring)
 const VIEW_LAT = 12         // the point of the Earth facing us: over India
 const VIEW_LON = 62
-const DEGREES_PER_FRAME = 0.25 // how far the clouds move each frame
+const DEGREES_PER_FRAME = 2 // how far the clouds move each frame
 const LIGHT = normalise([-0.55, 0.5, 0.67]) // sunlight from the upper left
 
 // Cloud colours, darkest (night side) to brightest (facing the sun)
@@ -88,6 +88,7 @@ export default {
   sources: [surface, cloudMap],
   width: SIZE,
   height: SIZE,
-  fps: 4, // 4 x 0.25 = 1 degree a second: one trip around the world takes 6 minutes
+  fps: 0.5, // one frame every 2 seconds, like the dashboard lights. 2 degrees a
+            // frame = 1 degree a second: one trip around the world takes 6 minutes
   setup,
 }
