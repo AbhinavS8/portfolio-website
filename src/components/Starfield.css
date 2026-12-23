@@ -1,0 +1,34 @@
+/* A twinkle: one bright art pixel on top of a star in the picture, with a faint
+   plus-shaped glow around it. Invisible except for a short moment each cycle. */
+.twinkle {
+  --glow: rgba(190, 215, 255, 0.35);
+  position: absolute;
+  left: calc(var(--x) * var(--px));
+  top: calc(var(--y) * var(--px));
+  width: var(--px);
+  height: var(--px);
+  background: #f4f8ff;
+  box-shadow:
+    var(--px) 0 var(--glow),
+    calc(-1 * var(--px)) 0 var(--glow),
+    0 var(--px) var(--glow),
+    0 calc(-1 * var(--px)) var(--glow);
+  opacity: 0;
+  /* The duration and delay are different for each star (Starfield.jsx).
+     step-end snaps between the keyframes instead of fading, like the other pixel art. */
+  animation: twinkle 20s step-end infinite;
+}
+
+/* 1% of a 20 second cycle is 0.2 seconds: half bright, full, half, gone */
+@keyframes twinkle {
+  0%   { opacity: 0; }
+  97%  { opacity: 0.45; }
+  98%  { opacity: 1; }
+  99%  { opacity: 0.45; }
+  100% { opacity: 0; }
+}
+
+/* Less motion asked for: no twinkling, just the still picture */
+@media (prefers-reduced-motion: reduce) {
+  .twinkle { animation: none; }
+}
