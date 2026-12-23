@@ -1,69 +1,63 @@
 import quasar from '../assets/backgrounds/quasar.png'
 import { getPixels } from './pixels'
 
-// The quasar's beam (the thin line through the middle) slowly pulses: it
-// pulls back in a little and dims, then grows out to full length and brightens.
-// We find the beam's pixels once, then each frame hide the ones past the
-// current length and brighten or dim the rest.
+// The bright area around the quasar's black hole slowly glows brighter, then
+// dims again. The black hole, the outer disc and the long beam never change.
+// To keep the picture's own look, a pixel doesn't just get whiter or greyer:
+// it moves towards the next lighter or darker colour in the list below.
 
 const WIDTH = 119
 const HEIGHT = 91
-const CORE = [61.5, 35.5] // the bright centre, in art pixels
-// The two halves of the beam: where each ends, and how far from the core it
-// leaves the disc (the part inside the disc never moves)
-const BEAMS = [
-  { tip: [89.5, 0.5], start: 21 },
-  { tip: [14.5, 90.5], start: 30 },
+// The glowing area: an oval around the black hole, in art pixels.
+// The glow is strongest in the middle and fades to nothing at the oval's edge.
+const GLOW = { x: 60, y: 39, width: 26, height: 15 } // width and height are from the middle to the edge
+const FRAMES_PER_LOOP = 10 // at one frame every 2 seconds, one pulse every 20 seconds
+const BRIGHTEN = 1         // at its brightest: 1 = all the way to the next lighter colour
+const DIM = 1              // at its dimmest: 1 = all the way to the next darker colour
+
+// The quasar's glowing colours, darkest to brightest, taken from quasar.png.
+// Any other colour (like the black hole's dark reds) is left alone.
+const COLORS = [
+  [205, 115, 59],  // orange
+  [225, 173, 83],  // gold
+  [237, 215, 131], // pale gold
+  [251, 235, 190], // cream
+  [255, 255, 250], // white
 ]
-const SHORTEST = 0.75         // how far it pulls back: 75% of the outside part stays
-const FRAMES_PER_LOOP = 10    // at one frame every 2 seconds, one pulse every 20 seconds
-const BRIGHTEN = 0.3          // at full length: move each beam pixel 30% of the way to white
-const DIM = 0.2               // pulled in: darken each beam pixel by 20%
 
 function setup([img]) {
   const src = getPixels(img)
-  // For each pixel of the beam outside the disc: where it is, and how far
-  // along its half it sits (0 = where it leaves the disc, 1 = the tip)
-  const beam = []
-  for (const { tip, start } of BEAMS) {
-    const length = Math.hypot(tip[0] - CORE[0], tip[1] - CORE[1])
-    const dir = [(tip[0] - CORE[0]) / length, (tip[1] - CORE[1]) / length]
-    for (let y = 0; y < HEIGHT; y++) {
-      for (let x = 0; x < WIDTH; x++) {
-        const i = y * WIDTH + x
-        if (src.data[i * 4 + 3] === 0) continue
-        const dx = x + 0.5 - CORE[0]
-        const dy = y + 0.5 - CORE[1]
-        const along = dx * dir[0] + dy * dir[1]
-        const across = Math.abs(dx * dir[1] - dy * dir[0])
-        if (across >= 1.3 || along < 2) continue // not on this half of the beam
-        if (along > start) {
-          // Outside the disc: this part grows, shrinks, brightens and dims
-          beam.push({ i, t: (along - start) / (length - start) })
-        } else if (Math.min(src.data[i * 4], src.data[i * 4 + 1], src.data[i * 4 + 2]) >= 180) {
-          // Inside the disc, only the near-white streak pixels brighten and dim
-          // (t = 0 means it's never hidden), so the disc itself doesn't get a stripe
-          beam.push({ i, t: 0 })
-        }
-      }
+  // Done once: find the pixels that glow, and how strongly (0 to 1)
+  const glowing = []
+  for (let y = 0; y < HEIGHT; y++) {
+    for (let x = 0; x < WIDTH; x++) {
+      const dx = (x + 0.5 - GLOW.x) / GLOW.width
+      const dy = (y + 0.5 - GLOW.y) / GLOW.height
+      const strength = 1 - (dx * dx + dy * dy)
+      if (strength <= 0) continue // outside the oval
+      const i = y * WIDTH + x
+      const level = COLORS.findIndex((color) => color.every((c, k) => c === src.data[i * 4 + k]))
+      if (level === -1) continue // not one of the glowing colours
+      glowing.push({
+        i,
+        strength,
+        color: COLORS[level],
+        lighter: COLORS[Math.min(level + 1, COLORS.length - 1)],
+        darker: COLORS[Math.max(level - 1, 0)],
+      })
     }
   }
 
   return function draw(frame) {
     const out = new ImageData(new Uint8ClampedArray(src.data), WIDTH, HEIGHT)
-    // 0 -> 1 -> 0 over one loop, eased so it lingers at full length and fully in
-    const wave = (1 - Math.cos((2 * Math.PI * (frame % FRAMES_PER_LOOP)) / FRAMES_PER_LOOP)) / 2
-    const reach = 1 - (1 - SHORTEST) * wave
-    for (const p of beam) {
-      if (p.t > reach) {
-        out.data[p.i * 4 + 3] = 0 // past the end: make it see-through
-        continue
-      }
-      // wave 0 = fully out, so brightest; wave 1 = pulled in, so dimmest
-      for (let k = 0; k < 3; k++) {
-        const c = src.data[p.i * 4 + k]
-        const bright = c + (255 - c) * BRIGHTEN * (1 - wave)
-        out.data[p.i * 4 + k] = bright * (1 - DIM * wave)
+    // glow goes 1 -> -1 -> 1 over one loop: 1 is brightest, 0 is the
+    // picture's own colours, -1 is dimmest
+    const glow = Math.cos((2 * Math.PI * (frame % FRAMES_PER_LOOP)) / FRAMES_PER_LOOP)
+    for (const { i, strength, color, lighter, darker } of glowing) {
+      const target = glow > 0 ? lighter : darker
+      const amount = Math.abs(glow) * strength * (glow > 0 ? BRIGHTEN : DIM)
+      for (let k = 0; k < 3; k++) { // red, green, blue
+        out.data[i * 4 + k] = color[k] + (target[k] - color[k]) * amount
       }
     }
     return out
