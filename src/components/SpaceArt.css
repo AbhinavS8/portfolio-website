@@ -75,3 +75,58 @@
 @media (prefers-reduced-motion: reduce) {
   .earth { animation: none; }
 }
+
+/* The moons bob up and down by one art pixel, each starting at a different
+   point (the delay is set in SpaceArt.jsx). `translate` is used instead of
+   `transform` so it can't clash with anything else that moves them. */
+.moon {
+  animation: moon-bob 3s steps(1, end) infinite;
+}
+
+@keyframes moon-bob {
+  0%   { translate: 0 0; }
+  50%  { translate: 0 calc(-1 * var(--px)); }
+}
+
+/* A blinking light on the satellite: one art pixel, with a faint plus-shaped
+   glow one pixel out on each side (hard-edged shadows, so it stays pixel-sharp).
+   It's on for a short flash, then off, like the strobe on a real spacecraft. */
+.blink-light {
+  position: absolute;
+  left: calc(var(--x) * var(--px));
+  top: calc(var(--y) * var(--px));
+  width: var(--px);
+  height: var(--px);
+  background: var(--color);
+  box-shadow:
+    var(--px) 0 0 color-mix(in srgb, var(--color) 35%, transparent),
+    calc(-1 * var(--px)) 0 0 color-mix(in srgb, var(--color) 35%, transparent),
+    0 var(--px) 0 color-mix(in srgb, var(--color) 35%, transparent),
+    0 calc(-1 * var(--px)) 0 color-mix(in srgb, var(--color) 35%, transparent);
+  animation: blink 2.4s steps(1, end) infinite;
+}
+
+@keyframes blink {
+  0%   { opacity: 1; }
+  12%  { opacity: 0; }
+}
+
+/* The satellite (and its lights, which are inside the same box) drifts up and
+   down 2 art pixels, a whole pixel at a time, like Earth but a bit quicker */
+.satellite {
+  position: absolute;
+  inset: 0;                      /* same box as .space-art, so x and y still line up */
+  animation: satellite-bob 5s steps(3, jump-none) infinite alternate;
+}
+
+@keyframes satellite-bob {
+  from { translate: 0 0; }
+  to   { translate: 0 calc(-2 * var(--px)); }
+}
+
+/* Less motion asked for: moons and satellite stay still, and the lights stay on */
+@media (prefers-reduced-motion: reduce) {
+  .moon,
+  .satellite,
+  .blink-light { animation: none; }
+}

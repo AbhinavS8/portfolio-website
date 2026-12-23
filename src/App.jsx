@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import './App.css'
 import NavPanel from './components/NavPanel'
+import Starfield from './components/Starfield'
 import SpaceArt from './components/SpaceArt'
 import FrameParts from './components/FrameParts'
 import DashLights from './components/DashLights'
@@ -106,7 +107,7 @@ function App() {
       {/* Stars behind every page. It comes first, so everything after it is drawn on top. */}
       {/* During the hyperspace jump the stars are hidden ("no-stars", SpaceArt.css),
           so only the clip's own streaks show in the windshield */}
-      <div className={isJumping ? 'starfield no-stars' : 'starfield'} style={pxStyle} />
+      <Starfield isJumping={isJumping} style={pxStyle} />
 
       {/* The hyperspace jump: plays over the stars once the old page has fully
           faded out. Which clip it plays is set in data/hyperspace.js. */}
